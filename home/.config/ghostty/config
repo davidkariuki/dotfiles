@@ -6,11 +6,11 @@ config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
 
 theme = Catppuccin Mocha
 background = #181825
-background-opacity = 0.95
-background-blur-radius = 20
+background-opacity = 0.65
+background-blur = 20
 
 font-family = "MonoLisa Nerd Font Mono"
-font-size = 13.5
+font-size = 11
 font-style = Regular
 cursor-style = block
 cursor-style-blink = false

@@ -36,7 +36,7 @@ unlink_one() {
 # Hyprland needs Omarchy's stock files to stay in place, so these are linked
 # individually instead of replacing the whole ~/.config/hypr directory.
 link_hypr() {
-  local hypr="$HOME/.config/hypr" src
+  local hypr="$HOME/.config/hypr" src dest
 
   if [ -L "$hypr" ]; then
     case "$(readlink "$hypr")" in
@@ -52,7 +52,9 @@ link_hypr() {
     for stock in /usr/share/omarchy/config/hypr/* /usr/share/omarchy/config/hypr/.[!.]*; do
       [ -e "$stock" ] || continue
       [ -e "$HOME_DIR/.config/hypr/$(basename "$stock")" ] && continue
-      [ -e "$hypr/$(basename "$stock")" ] || cp "$stock" "$hypr/"
+      dest="$hypr/$(basename "$stock")"
+      # A dangling symlink left by a removed dotfile still needs the stock file.
+      [ -e "$dest" ] || { [ -L "$dest" ] && rm "$dest"; cp "$stock" "$dest"; }
     done
   fi
 
@@ -138,7 +140,7 @@ link_dotfiles() {
     link_one "$src" "$HOME/$(basename "$src")"
   done
 
-  # ~/.config/foot, ~/.config/tmux, ...
+  # ~/.config/tmux, ~/.config/lf, ...
   for src in "$HOME_DIR/.config"/*; do
     [ -e "$src" ] || continue
     case "$(basename "$src")" in
@@ -189,9 +191,9 @@ install_packages() {
     info "Installing the few packages Omarchy doesn't ship"
 
     if command -v omarchy >/dev/null 2>&1; then
-      omarchy pkg add zsh lf github-cli firefox ruby-bundler
+      omarchy pkg add zsh lf github-cli firefox ruby-bundler ghostty
     else
-      sudo pacman -S --needed --noconfirm zsh lf github-cli firefox ruby-bundler
+      sudo pacman -S --needed --noconfirm zsh lf github-cli firefox ruby-bundler ghostty
     fi
   else
     warn "Unsupported platform: $OSTYPE"

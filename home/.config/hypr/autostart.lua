@@ -3,4 +3,4 @@
 
 o.launch_on_start("firefox")
 o.launch_on_start("discord")
-o.launch_on_start("foot")
+o.launch_on_start("ghostty")
