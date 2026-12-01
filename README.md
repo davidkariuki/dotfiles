@@ -36,3 +36,13 @@ machines/
 The installer picks `$(hostname -s)`; set `OMARCHY_MACHINE=<name>` to override.
 Pulling and re-running `link` is all a machine needs — no hand-editing.
 
+## Git identity
+
+`~/.gitconfig` ships no identity. Set it once per machine in the untracked
+`~/.gitconfig.local`:
+
+```ini
+[user]
+  name = Your Name
+  email = you@example.com
+```

@@ -113,10 +113,9 @@
   # Remember my merges
   # http://gitfu.wordpress.com/2008/04/20/git-rerere-rereremember-what-you-did-last-time/
   enabled = true
-[include]
-  path = .gitconfig.user
-[user]
-  name = David Kariukí
-  email = davidkariuki@users.noreply.github.com
 [init]
   defaultBranch = main
+
+# Per-machine git identity (name/email). Not tracked; create it on each machine.
+[include]
+  path = ~/.gitconfig.local
