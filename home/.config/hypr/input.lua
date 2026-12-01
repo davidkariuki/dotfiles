@@ -24,7 +24,7 @@ hl.config({
     follow_mouse = 0,
     float_switch_override_focus = 0,
 
-    -- Increase sensitivity for mouse/trackpad (default: 0).
+    -- Leave sensitivity at the default; machines/Legion raises it for the touchpad.
     sensitivity = 0,
 
     -- Turn off mouse acceleration (default: adaptive).
