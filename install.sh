@@ -5,6 +5,11 @@ set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOME_DIR="$DOTFILES/home"
 
+# Machine-specific overrides live in machines/<hostname>/ and are linked on top
+# of the shared files. Set OMARCHY_MACHINE to override the hostname lookup.
+MACHINE="${OMARCHY_MACHINE:-$(hostname -s)}"
+MACHINE_DIR="$DOTFILES/machines/$MACHINE"
+
 info()  { printf '\n\033[1;34m==>\033[0m %s\n' "$*"; }
 warn()  { printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
 
@@ -130,6 +135,56 @@ unlink_nvim() {
   done < <(find "$HOME_DIR/.config/nvim" -type f -print0)
 }
 
+# Link the current machine's overlay over the shared files. Hyprland files are
+# linked one by one so Omarchy's stock files (monitors.lua, etc.) stay put.
+link_machine() {
+  [ -d "$MACHINE_DIR" ] || return 0
+
+  info "Linking machine overrides for $MACHINE"
+
+  for src in "$MACHINE_DIR"/.[!.]*; do
+    [ -e "$src" ] || continue
+    [ "$(basename "$src")" = ".config" ] && continue
+    link_one "$src" "$HOME/$(basename "$src")"
+  done
+
+  [ -d "$MACHINE_DIR/.config" ] || return 0
+  for src in "$MACHINE_DIR/.config"/*; do
+    [ -e "$src" ] || continue
+    if [ "$(basename "$src")" = "hypr" ]; then
+      for f in "$src"/*; do
+        [ -e "$f" ] || continue
+        link_one "$f" "$HOME/.config/hypr/$(basename "$f")"
+      done
+    else
+      link_one "$src" "$HOME/.config/$(basename "$src")"
+    fi
+  done
+}
+
+unlink_machine() {
+  [ -d "$MACHINE_DIR" ] || return 0
+
+  for src in "$MACHINE_DIR"/.[!.]*; do
+    [ -e "$src" ] || continue
+    [ "$(basename "$src")" = ".config" ] && continue
+    unlink_one "$HOME/$(basename "$src")"
+  done
+
+  [ -d "$MACHINE_DIR/.config" ] || return 0
+  for src in "$MACHINE_DIR/.config"/*; do
+    [ -e "$src" ] || continue
+    if [ "$(basename "$src")" = "hypr" ]; then
+      for f in "$src"/*; do
+        [ -e "$f" ] || continue
+        unlink_one "$HOME/.config/hypr/$(basename "$f")"
+      done
+    else
+      unlink_one "$HOME/.config/$(basename "$src")"
+    fi
+  done
+}
+
 link_dotfiles() {
   info "Linking dotfiles from $HOME_DIR"
 
@@ -151,6 +206,7 @@ link_dotfiles() {
 
   link_hypr
   link_nvim
+  link_machine
 }
 
 unlink_dotfiles() {
@@ -172,6 +228,7 @@ unlink_dotfiles() {
 
   unlink_hypr
   unlink_nvim
+  unlink_machine
 }
 
 install_packages() {
@@ -268,6 +325,9 @@ Usage: ./install.sh [command]
   link       Link dotfiles only
   unlink     Remove dotfile symlinks
   configure  Configure shell and runtimes only
+
+Machine-specific files live in machines/<hostname>/ and are linked over the
+shared ones. Set OMARCHY_MACHINE=<name> to choose a different overlay.
 EOF
 }
 

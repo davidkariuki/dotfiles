@@ -1,5 +1,5 @@
-# Ghostty (macOS)
-# Kept in sync with the Omarchy foot setup where possible.
+# Ghostty (shared: laptop + Omarchy desktop).
+# macOS-only keys below are no-ops on Linux.
 
 # Optional Omarchy theme (ignored on a fresh macOS install).
 config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"

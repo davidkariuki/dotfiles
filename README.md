@@ -20,3 +20,19 @@ Or run individual steps:
 
 `./install.sh unlink` removes the symlinks again. Existing real files are
 backed up to `*.bak` before linking.
+
+## Machine-specific config
+
+Shared files live in `home/`. Files that differ per machine live in
+`machines/<hostname>/`, mirroring the same layout, and are linked over the
+shared ones by `./install.sh link`:
+
+```
+machines/
+  Omarchy-PC/.config/hypr/windows.lua
+  other-host/.config/hypr/...
+```
+
+The installer picks `$(hostname -s)`; set `OMARCHY_MACHINE=<name>` to override.
+Pulling and re-running `link` is all a machine needs — no hand-editing.
+

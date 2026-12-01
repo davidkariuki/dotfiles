@@ -20,8 +20,12 @@ hl.config({
     -- Start with numlock on by default.
     numlock_by_default = true,
 
+    -- Keep keyboard focus where it is; moving the pointer doesn't refocus.
+    follow_mouse = 0,
+    float_switch_override_focus = 0,
+
     -- Increase sensitivity for mouse/trackpad (default: 0).
-    sensitivity = 0.35,
+    sensitivity = 0,
 
     -- Turn off mouse acceleration (default: adaptive).
     accel_profile = "flat",
@@ -49,6 +53,11 @@ hl.config({
     },
   },
 })
+
+-- Moving the cursor to another monitor must not move focus there. follow_mouse=0
+-- alone leaves the active monitor following the cursor, so new windows (games)
+-- open where the mouse is instead of on the focused workspace.
+hl.config({ misc = { mouse_move_focuses_monitor = false } })
 
 -- App-specific touchpad scroll speeds.
 -- o.window("(Alacritty|kitty|foot)", { scroll_touchpad = 1.5 })
